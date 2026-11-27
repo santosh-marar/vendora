@@ -1,9 +1,12 @@
+import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "@prisma/client";
 
 import { env } from "@/env";
 
 const createPrismaClient = () =>
   new PrismaClient({
+    // Prisma 7 talks to Postgres through a driver adapter (node-postgres)
+    adapter: new PrismaPg({ connectionString: env.DATABASE_URL }),
     // log:  env.NODE_ENV === "development" ? ["query", "error", "warn"] : ["error"],
   });
 
