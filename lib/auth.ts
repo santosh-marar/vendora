@@ -1,4 +1,4 @@
-import { TRPCError } from "@trpc/server";
+import { HttpError } from "@/server/api/http";
 import { db } from "@/server/db";
 import { USER_ROLE } from "@/constants";
 
@@ -20,12 +20,9 @@ export async function isAdminOrShopOwner(
   });
 
   if (!shop)
-    throw new TRPCError({ code: "NOT_FOUND", message: "Shop not found" });
+    throw new HttpError(404, "Shop not found");
   if (shop.ownerId !== user.id) {
-    throw new TRPCError({
-      code: "FORBIDDEN",
-      message: "Only shop owners or admins can perform this action",
-    });
+    throw new HttpError(403, "Only shop owners or admins can perform this action");
   }
 
   return true;
@@ -48,12 +45,9 @@ export async function verifyProductOwnership(
   });
 
   if (!product)
-    throw new TRPCError({ code: "NOT_FOUND", message: "Product not found" });
+    throw new HttpError(404, "Product not found");
   if (product.shop.ownerId !== user.id) {
-    throw new TRPCError({
-      code: "FORBIDDEN",
-      message: "You don't own this product",
-    });
+    throw new HttpError(403, "You don't own this product");
   }
 
   return true;

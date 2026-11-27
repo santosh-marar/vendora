@@ -1,5 +1,5 @@
 import { DiscountType, Prisma } from "@prisma/client";
-import { TRPCError } from "@trpc/server";
+import { HttpError } from "@/server/api/http";
 
 export async function updateVariationPrices(
   tx: Prisma.TransactionClient,
@@ -98,34 +98,22 @@ export async function validateDiscountApplication(
   });
 
   if (!discount?.isActive) {
-    throw new TRPCError({
-      code: "BAD_REQUEST",
-      message: "Discount is not active",
-    });
+    throw new HttpError(400, "Discount is not active");
   }
 
   // 2. Check date validity
   const now = new Date();
   if (now < discount.startDate) {
-    throw new TRPCError({
-      code: "BAD_REQUEST",
-      message: "Discount has not started yet",
-    });
+    throw new HttpError(400, "Discount has not started yet");
   }
 
   if (discount.endDate && now > discount.endDate) {
-    throw new TRPCError({
-      code: "BAD_REQUEST",
-      message: "Discount has expired",
-    });
+    throw new HttpError(400, "Discount has expired");
   }
 
   // 3. Check usage limits
   if (discount.usageLimit && discount.usageCount >= discount.usageLimit) {
-    throw new TRPCError({
-      code: "BAD_REQUEST",
-      message: "Discount usage limit reached",
-    });
+    throw new HttpError(400, "Discount usage limit reached");
   }
 
   // 4. Verify variation is eligible
@@ -137,10 +125,7 @@ export async function validateDiscountApplication(
   });
 
   if (!isApplicable) {
-    throw new TRPCError({
-      code: "BAD_REQUEST",
-      message: "Discount not applicable to this product variation",
-    });
+    throw new HttpError(400, "Discount not applicable to this product variation");
   }
 
   return discount;
