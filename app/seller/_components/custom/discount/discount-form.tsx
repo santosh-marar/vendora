@@ -51,10 +51,11 @@ import {
   CommandList,
 } from "@/components/ui/command";
 import { DiscountScope, DiscountType } from "@prisma/client";
-import { api } from "@/trpc/react";
+import { useCreateDiscount } from "@/hooks/api/discounts";
+import { useCreateProduct } from "@/hooks/api/products";
 import { handleError } from "@/lib/zod-error";
 import { toast } from "sonner";
-import { useSession } from "next-auth/react";
+import { useSession } from "@/lib/auth-client";
 import { getShop } from "@/lib/database";
 
 // Form schema
@@ -104,9 +105,8 @@ export default function CreateDiscountForm() {
   const session = useSession();
   const userId = session?.data?.user?.id;
 
-  const utils = api.useUtils();
 
-  const createProduct = api.product.create.useMutation({
+  const createProduct = useCreateProduct({
     onSuccess: () => {
       toast.success("Product created successfully");
       // router.push("/products");
@@ -116,7 +116,7 @@ export default function CreateDiscountForm() {
     },
   });
 
-  const { mutate: createDiscount, } = api.discount.create.useMutation(
+  const { mutate: createDiscount, } = useCreateDiscount(
     {
       onSuccess: () => {
         toast.success("Discount created successfully");
@@ -512,7 +512,7 @@ export default function CreateDiscountForm() {
                               mode="single"
                               selected={field.value}
                               onSelect={field.onChange}
-                              initialFocus
+                              autoFocus
                             />
                           </PopoverContent>
                         </Popover>
@@ -552,7 +552,7 @@ export default function CreateDiscountForm() {
                               mode="single"
                               selected={field.value || undefined}
                               onSelect={field.onChange}
-                              initialFocus
+                              autoFocus
                             />
                           </PopoverContent>
                         </Popover>

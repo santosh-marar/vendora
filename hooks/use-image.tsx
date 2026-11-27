@@ -1,6 +1,7 @@
 import { FileUploadConfig } from "@/@types/image";
 import { handleError } from "@/lib/zod-error";
-import { api } from "@/trpc/react";
+import { useDeleteImages, useUploadImage } from "@/hooks/api/images";
+
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -17,7 +18,7 @@ export function useFileUpload(config: FileUploadConfig = {}) {
     folder = "uploads",
   } = config;
 
-  const uploadMutation = api.image.upload.useMutation();
+  const uploadMutation = useUploadImage();
 
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFiles = e.target.files ? Array.from(e.target.files) : [];
@@ -105,23 +106,10 @@ export function useFileUpload(config: FileUploadConfig = {}) {
 }
 
 export const useImageDelete = () => {
-  const utils = api.useUtils();
-
-  const deleteSingleImage = api.image.deleteImage.useMutation({
-    onSuccess: () => {
-      utils.image.invalidate();
-    },
-  });
-
-  const deleteMultipleImages = api.image.deleteImages.useMutation({
-    onSuccess: () => {
-      utils.image.invalidate();
-    },
-  });
+  const deleteImages = useDeleteImages();
 
   return {
-    deleteSingleImage: (url: string) => deleteSingleImage.mutate({ url }),
-    deleteMultipleImages: (urls: string[]) =>
-      deleteMultipleImages.mutate({ urls }),
+    deleteSingleImage: (url: string) => deleteImages.mutate({ urls: [url] }),
+    deleteMultipleImages: (urls: string[]) => deleteImages.mutate({ urls }),
   };
 };

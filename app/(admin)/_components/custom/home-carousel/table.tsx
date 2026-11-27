@@ -27,7 +27,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { toast } from "sonner";
-import { api } from "@/trpc/react";
+import { useDeleteHomeCarousel } from "@/hooks/api/home-carousels";
 import { MoreHorizontal, Edit, Trash, Eye } from "lucide-react";
 import { HomeCarouselItem } from "./page";
 import { handleError } from "@/lib/zod-error";
@@ -47,7 +47,7 @@ export function HomeCarouselTable({
 }: HomeCarouselTableProps) {
   const [deleteId, setDeleteId] = useState<string | null>(null);
 
-  const deleteMutation = api.homeCarousel.delete.useMutation({
+  const deleteMutation = useDeleteHomeCarousel({
     onSuccess: () => {
       toast.success("Carousel item deleted");
       onDelete();

@@ -2,7 +2,8 @@
 "use client";
 
 import React, { useState, useMemo } from "react";
-import { api } from "@/trpc/react";
+import { useDeleteProductVariation, useShopProducts } from "@/hooks/api/products";
+import { useMyShops } from "@/hooks/api/shops";
 import type { ColumnDef, SortingState } from "@tanstack/react-table";
 import {
   useReactTable,
@@ -144,12 +145,12 @@ const ProductVariationTable = () => {
   const [priceRange, setPriceRange] = useState<[number, number]>([0, 100]);
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
 
-  const [shops] = api.shop.getMyShops.useSuspenseQuery();
+  const { data: shops } = useMyShops();
 
   const shopId = shops?.[0]?.id ?? "";
   // console.log(shopId);
 
-  const { data, isLoading, refetch } = api.product.getMyProducts.useQuery(
+  const { data, isLoading, refetch } = useShopProducts(
     {
       shopId,
       sortBy: sorting[0]?.id as "name" | "createdAt" | undefined,
@@ -162,7 +163,7 @@ const ProductVariationTable = () => {
 
   // console.log(data);
 
-  const deleteProductVariation = api.productVariation.delete.useMutation({
+  const deleteProductVariation = useDeleteProductVariation({
     onSuccess: () => {
       toast.success("Product variation deleted successfully");
       refetch();

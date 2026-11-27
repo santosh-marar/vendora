@@ -12,18 +12,18 @@ import {
   LogOut,
   ChevronRight,
 } from "lucide-react";
-import { useSession } from "next-auth/react";
+import { useSession } from "@/lib/auth-client";
 import Link from "next/link";
 import SecondaryNavbar from "@/components/custom/secondary-navbar";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { api } from "@/trpc/react";
+import { useMyOrders } from "@/hooks/api/orders";
 import { formatNepaliDateInEnglish } from "@/lib/nepali-format-date";
 
 export default function ProfilePage() {
   const session = useSession();
 
-  const { data: orders } = api.order.getMyOrders.useQuery();
+  const { data: orders } = useMyOrders();
 
   if (!session.data) {
     return (
@@ -31,7 +31,7 @@ export default function ProfilePage() {
         {" "}
         {/* Center the login button */}
         <Button className="rounded-full font-medium">
-          <Link href="/api/auth/signin">Login</Link>
+          <Link href="/auth/login">Login</Link>
         </Button>
       </div>
     );

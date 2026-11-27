@@ -2,7 +2,7 @@
 
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { api } from "@/trpc/react";
+import { useMyOrders } from "@/hooks/api/orders";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatNepaliDateInEnglish } from "@/lib/nepali-format-date";
 import { Badge } from "@/components/ui/badge";
@@ -33,7 +33,7 @@ const SearchParamsHandler = ({
 };
 
 const OrderPage = () => {
-  const { data: orders, isLoading } = api.order.getMyOrders.useQuery();
+  const { data: orders, isLoading } = useMyOrders();
   const [showSuccess, setShowSuccess] = useState(false);
 
   return (

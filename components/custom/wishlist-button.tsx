@@ -1,8 +1,9 @@
 "use client";
 
+import { useSession } from "@/lib/auth-client";
 import { Heart, HeartOff, ShoppingCart } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { api } from "@/trpc/react";
+import { useMoveWishlistItemToCart, useToggleWishlistItem, useWishlist } from "@/hooks/api/cart";
 import { useRouter } from "next/navigation";
 import { MouseEvent } from "react";
 import { handleError } from "@/lib/zod-error";
@@ -15,7 +16,6 @@ export function WishlistActions({
   variationId?: string | null;
 }) {
   const router = useRouter();
-  const utils = api.useUtils();
 
   // Prevent event bubbling to parent links
   const handleAction = (e: MouseEvent, callback: () => void) => {
@@ -26,9 +26,8 @@ export function WishlistActions({
 
   // Toggle wishlist
   const { mutate: toggleWishlist, isPending: isToggling } =
-    api.wishlist.toggleItem.useMutation({
+    useToggleWishlistItem({
       onSuccess: () => {
-        utils.wishlist.invalidate();
       },
       onError: (error) => {
         handleError(error);
@@ -37,16 +36,15 @@ export function WishlistActions({
 
   // Move to cart
   const { mutate: moveToCart, isPending: isMoving } =
-    api.wishlist.moveToCart.useMutation({
+    useMoveWishlistItemToCart({
       onSuccess: () => {
-        utils.wishlist.invalidate();
-        utils.cart.invalidate();
         router.refresh();
       },
     });
 
   // Check if item is in wishlist
-  const { data: wishlist } = api.wishlist.getWishlist.useQuery();
+  const { status } = useSession();
+  const { data: wishlist } = useWishlist({ enabled: status === "authenticated" });
   const isInWishlist = wishlist?.items?.some(
     (item) =>
       item.productId === productId &&

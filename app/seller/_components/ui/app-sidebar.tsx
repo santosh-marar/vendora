@@ -19,7 +19,7 @@ import {
   SidebarHeader,
   SidebarRail,
 } from "@/components/ui/sidebar";
-import { api } from "@/trpc/react";
+import { useMyProfile } from "@/hooks/api/users";
 import { TeamSwitcher } from "./team-switcher";
 import { NavMain } from "./nav-main";
 import { NavUser } from "./nav-user";
@@ -110,7 +110,7 @@ const data = {
 };
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
-  const [profile] = api.user.getMyProfile.useSuspenseQuery();
+  const { data: profile } = useMyProfile();
   return (
     <Sidebar collapsible="icon" {...props}>
       <SidebarHeader>

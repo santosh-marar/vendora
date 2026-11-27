@@ -3,26 +3,23 @@
 import { useState } from "react";
 import { Input } from "@/components/ui/input";
 import { DataTable } from "./data-table";
-import { api } from "@/trpc/react";
+import { useDeleteProductCategory, useProductCategories, useUpdateProductCategory } from "@/hooks/api/products";
 import { columns } from "./column";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 
 export function ProductCategoryTable() {
   const [globalFilter, setGlobalFilter] = useState("");
-  const utils = api.useUtils();
 
   const { data: rawCategories, isLoading } =
-    api.productCategory.getAll.useQuery();
+    useProductCategories();
 
-  const deleteCategory = api.productCategory.delete.useMutation({
+  const deleteCategory = useDeleteProductCategory({
     onSuccess: () => {
-      utils.productCategory.getAll.invalidate();
     },
   });
 
-  const updateCategory = api.productCategory.update.useMutation({
+  const updateCategory = useUpdateProductCategory({
     onSuccess: () => {
-      utils.productCategory.getAll.invalidate();
     },
   });
 

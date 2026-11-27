@@ -6,7 +6,7 @@ import useEmblaCarousel from "embla-carousel-react";
 import Autoplay from "embla-carousel-autoplay";
 import { cn } from "@/lib/utils";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { api } from "@/trpc/react";
+import { useHomeCarousels } from "@/hooks/api/home-carousels";
 import { CarouselSkeleton } from "./skeleton/home-carousel";
 
 
@@ -46,7 +46,7 @@ export function HomeCarousel() {
     };
   }, [emblaApi, onSelect]);
 
-  const { data:carousels, isLoading } = api.homeCarousel.getAll.useQuery();
+  const { data:carousels, isLoading } = useHomeCarousels();
 
   if(isLoading) return <CarouselSkeleton />;
 

@@ -20,7 +20,7 @@ import {
   UpdateProduct,
   updateProductSchema,
 } from "@/validation/product/product";
-import { api } from "@/trpc/react";
+import { useUpdateProduct } from "@/hooks/api/products";
 import { toast } from "sonner";
 import { ImageUploaderRef } from "@/@types/image";
 import { ImageUploader } from "@/components/custom/image-uploader";
@@ -50,7 +50,7 @@ export function UpdateProductForm({ initialData }: UpdateProductFormProps) {
     }
   }, [initialData.image]);
 
-  const updateProduct = api.product.update.useMutation({
+  const updateProduct = useUpdateProduct({
     onSuccess: () => {
       toast.success("Product updated successfully");
     },

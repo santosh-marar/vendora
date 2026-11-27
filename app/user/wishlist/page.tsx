@@ -1,6 +1,6 @@
 "use client";
 
-import { api } from "@/trpc/react";
+import { useMoveWishlistItemToCart, useWishlist } from "@/hooks/api/cart";
 import { ProductCard } from "@/components/custom/product/product-card";
 import { WishlistActions } from "@/components/custom/wishlist-button";
 import { Button } from "@/components/ui/button";
@@ -14,17 +14,14 @@ import SecondaryNavbar from "@/components/custom/secondary-navbar";
 
 
 export default function WishlistPage() {
-  const { data: wishlist, isLoading } = api.wishlist.getWishlist.useQuery();
+  const { data: wishlist, isLoading } = useWishlist();
 
   const router = useRouter();
-  const utils = api.useUtils();
 
   // Move to cart
   const { mutate: moveToCart, isPending: isMoving } =
-    api.wishlist.moveToCart.useMutation({
+    useMoveWishlistItemToCart({
       onSuccess: () => {
-        utils.wishlist.invalidate();
-        utils.cart.invalidate();
         router.refresh();
       },
     });

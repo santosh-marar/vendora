@@ -10,29 +10,26 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { api } from "@/trpc/react";
+import { useCart, useRemoveCartItem, useUpdateCartItem } from "@/hooks/api/cart";
 import Link from "next/link";
 import { toast } from "sonner";
 import { useEffect, useState } from "react";
 import OrderSummary from "./order-summary";
-import { useSession } from "next-auth/react";
+import { useSession } from "@/lib/auth-client";
 
 export default function ShoppingCart() {
-  const utils = api.useUtils();
   const session = useSession();
 
-  const { data: cart, isLoading, error } = api.cart.getCart.useQuery();
+  const { data: cart, isLoading, error } = useCart();
 
-  const updateQuantity = api.cart.updateItemQuantity.useMutation({
+  const updateQuantity = useUpdateCartItem({
     onSuccess: () => {
-      utils.cart.getCart.invalidate();
       toast.success("Quantity updated successfully");
     },
   });
 
-  const removeCardItem = api.cart.removeItem.useMutation({
+  const removeCardItem = useRemoveCartItem({
     onSuccess: () => {
-      utils.cart.getCart.invalidate();
       toast.success("Item removed from cart successfully");
     },
   });
@@ -64,7 +61,7 @@ export default function ShoppingCart() {
         {" "}
         {/* Adjust height to prevent full screen stretch */}
         <Button className="rounded-full font-medium">
-          <Link href="/api/auth/signin">Login</Link>
+          <Link href="/auth/login">Login</Link>
         </Button>
       </div>
     );
@@ -92,19 +89,20 @@ export default function ShoppingCart() {
 
   console.log(cart);
 
-  cart.items?.map((item, index) => {
-    console.log(item);
-  });
-
   const calculateTotal = () => {
     if (!cart) return 0;
     return cart.items.reduce((total, item) => total + item?.totalPrice, 0);
   };
 
+  /** Savings: full-price line minus discounted line, for discounted items only. */
   const calculateTotalDiscount = () => {
     if (!cart) return 0;
     return cart.items.reduce(
-      (total, item) => total + (item?.totalDiscountPrice ?? 0),
+      (total, item) =>
+        total +
+        (item.totalDiscountPrice != null
+          ? item.totalPrice - item.totalDiscountPrice
+          : 0),
       0
     );
   };
