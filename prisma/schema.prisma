@@ -10,48 +10,70 @@ generator client {
 
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL")
 }
 
 // ============ AUTH MODELS ============
 
-// Necessary for Next auth
+// Better Auth core models (https://www.better-auth.com/docs/concepts/database)
 model Account {
-  id                       String  @id @default(ulid())
-  userId                   String
-  type                     String
-  provider                 String
-  providerAccountId        String
-  refresh_token            String? // @db.Text
-  access_token             String? // @db.Text
-  expires_at               Int?
-  token_type               String?
-  scope                    String?
-  id_token                 String? // @db.Text
-  session_state            String?
-  user                     User    @relation(fields: [userId], references: [id], onDelete: Cascade)
-  refresh_token_expires_in Int?
+  id                    String    @id @default(ulid())
+  userId                String
+  /// OAuth provider ("google") or "credential"
+  providerId            String
+  /// The user's id at the provider
+  accountId             String
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
 
-  @@unique([provider, providerAccountId])
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([providerId, accountId])
+  @@index([userId])
 }
 
-model VerificationToken {
-  identifier String
-  token      String   @unique
-  expires    DateTime
+model Session {
+  id        String   @id @default(ulid())
+  token     String   @unique
+  userId    String
+  expiresAt DateTime
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
-  @@unique([identifier, token])
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Verification {
+  id         String   @id @default(ulid())
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
 }
 
 model User {
   id            String       @id @default(ulid())
-  name          String?
+  name          String
   email         String       @unique
   password      String?
-  emailVerified DateTime?
+  emailVerified Boolean      @default(false)
   image         String?
   phoneNumber   String?
   accounts      Account[]
+  sessions      Session[]
   posts         Post[]
   shops         Shop[]
   shopReview    ShopReview[]
@@ -60,11 +82,13 @@ model User {
   cart          Cart?
   order         Order[]
   wishlist      Wishlist?
+  notifications Notification[]
   totalOrders   Int      @default(0)
   couponUsages  CouponUsage[]
   couponCustomers CouponCustomer[]
 
   createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
 
   @@index([name])
 }
@@ -484,6 +508,34 @@ model Payment {
   updatedAt     DateTime      @updatedAt
 
   order         Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+}
+
+// ============ NOTIFICATION MODELS ============
+
+enum NotificationType {
+  ORDER_PLACED
+  NEW_ORDER
+  ORDER_STATUS
+  PAYMENT_SUCCESS
+  PAYMENT_FAILED
+  ROLE_CHANGED
+  SYSTEM
+}
+
+model Notification {
+  id        String           @id @default(ulid())
+  userId    String
+  type      NotificationType
+  title     String
+  message   String
+  link      String?
+  read      Boolean          @default(false)
+  createdAt DateTime         @default(now())
+
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, read])
+  @@index([userId, createdAt])
 }
 
 // ============ WISHLIST MODELS ============

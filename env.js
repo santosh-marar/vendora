@@ -11,12 +11,20 @@ export const env = createEnv({
             process.env.NODE_ENV === "production"
                 ? z.string()
                 : z.string().optional(),
+        // Better Auth signing secret; falls back to the old AUTH_SECRET
+        BETTER_AUTH_SECRET: z.string().optional(),
+        // Public URL of the app (e.g. https://shop.example.com), used for OAuth redirects
+        BETTER_AUTH_URL: z.string().url().optional(),
         AUTH_GOOGLE_ID: z.string(),
         AUTH_GOOGLE_SECRET: z.string(),
         DATABASE_URL: z.string().url(),
         NODE_ENV: z
             .enum(["development", "test", "production"])
             .default("development"),
+        // eSewa ePay v2. Leave unset to use eSewa's public UAT (test) merchant.
+        ESEWA_ENV: z.enum(["test", "production"]).default("test"),
+        ESEWA_PRODUCT_CODE: z.string().optional(),
+        ESEWA_SECRET_KEY: z.string().optional(),
       
     },
 
@@ -39,10 +47,15 @@ export const env = createEnv({
      */
     runtimeEnv: {
         AUTH_SECRET: process.env.AUTH_SECRET,
+        BETTER_AUTH_SECRET: process.env.BETTER_AUTH_SECRET,
+        BETTER_AUTH_URL: process.env.BETTER_AUTH_URL,
         AUTH_GOOGLE_ID: process.env.AUTH_GOOGLE_ID,
         AUTH_GOOGLE_SECRET: process.env.AUTH_GOOGLE_SECRET,
         DATABASE_URL: process.env.DATABASE_URL,
         NODE_ENV: process.env.NODE_ENV,
+        ESEWA_ENV: process.env.ESEWA_ENV,
+        ESEWA_PRODUCT_CODE: process.env.ESEWA_PRODUCT_CODE,
+        ESEWA_SECRET_KEY: process.env.ESEWA_SECRET_KEY,
         // AWS_REGION: process.env.AWS_REGION,
         // AWS_S3_BUCKET_NAME: process.env.AWS_S3_BUCKET_NAME,
         // AWS_SECRET_ACCESS_KEY: process.env.AWS_SECRET_ACCESS_KEY,

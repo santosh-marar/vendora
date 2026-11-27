@@ -1,12 +1,13 @@
 import SecondaryNavbar from "@/components/custom/secondary-navbar";
 import { Button } from "@/components/ui/button";
-import { auth } from "@/server/auth";
-import { Heart, LayoutDashboard, LogOut } from "lucide-react";
+import { getSession } from "@/server/auth";
+import { SignOutButton } from "./sign-out-button";
+import { Heart, LayoutDashboard } from "lucide-react";
 import Link from "next/link";
 import React from "react";
 
 export default async function Page() {
-  const session = await auth();
+  const session = await getSession();
   const user = session?.user;
   // console.log("user", user);
 
@@ -14,13 +15,7 @@ export default async function Page() {
     <>
       <SecondaryNavbar pageName="Settings" />
       <div className="container mx-auto max-w-4xl flex flex-col items-start justify-start px-4 py-20">
-        <Button variant={"ghost"} className="text-destructive" asChild>
-          <Link href="/api/auth/signout">
-            <LogOut className="h-4 w-4" />
-            Logout
-            <span className="sr-only">Log out</span>
-          </Link>
-        </Button>
+        <SignOutButton />
         <Button variant={"ghost"} className="" asChild>
           <Link href="/user/wishlist">
             <Heart className="h-4 w-4" />

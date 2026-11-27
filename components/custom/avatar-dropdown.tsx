@@ -8,6 +8,7 @@ import {
 import { LayoutDashboard, LogOut, Package, Settings, User } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Separator } from "../ui/separator";
+import { signOut } from "@/lib/auth-client";
 
 interface AvatarDropdownProps {
   user?: {
@@ -59,9 +60,7 @@ const AvatarDropdown = ({ user }: AvatarDropdownProps) => {
         <Separator />
         <DropdownMenuItem
           className="text-destructive cursor-pointer"
-          onClick={() => {
-            router.push("/api/auth/signout");
-          }}
+          onClick={() => void signOut()}
         >
           <LogOut className="mr-2 h-4 w-4" /> Logout
         </DropdownMenuItem>
