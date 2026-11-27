@@ -19,7 +19,9 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { api } from "@/trpc/react";
+import { useCart } from "@/hooks/api/cart";
+import { useCreateOrder } from "@/hooks/api/orders";
+import { usePayWithEsewa } from "@/hooks/api/payments";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import { handleError } from "@/lib/zod-error";
@@ -83,9 +85,10 @@ interface CartItem {
 
 export default function Checkout() {
   const [paymentMethod, setPaymentMethod] = useState<
-    "CASH_ON_DELIVERY" | "ESEWA" | "KHALTI"
+    "CASH_ON_DELIVERY" | "ESEWA"
   >("CASH_ON_DELIVERY");
-  const { data, isLoading: isLoadingCart } = api.cart.getCart.useQuery();
+  const payWithEsewa = usePayWithEsewa();
+  const { data, isLoading: isLoadingCart } = useCart();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -93,7 +96,7 @@ export default function Checkout() {
 
   const cartItems = data?.items;
 
-  const { mutate: createOrder } = api.order.create.useMutation();
+  const { mutate: createOrder } = useCreateOrder();
 
   const form = useForm<ShippingFormData>({
     resolver: zodResolver(shippingSchema),
@@ -109,7 +112,11 @@ export default function Checkout() {
   });
 
   const calculateTotal = (items: CartItem[]) => {
-    return items.reduce((total, item) => total + item.totalPrice, 0);
+    // What the server charges: the discounted line total when there is one
+    return items.reduce(
+      (total, item) => total + (item.totalDiscountPrice ?? item.totalPrice),
+      0
+    );
   };
 
   const calculateShippingCost = (items: CartItem[]) => {
@@ -130,16 +137,7 @@ export default function Checkout() {
     setIsSubmitting(true);
     setErrorMessage(null);
 
-    // Calculate subTotal by summing totalPrice of all cart items
-    const subTotal = calculateTotal(cartItems);
-
-    // Calculate shipping cost dynamically (you can adjust the logic here)
-    const shippingCost = calculateShippingCost(cartItems);
-
-    // Calculate tax dynamically based on subTotal
-    const tax = calculateTax(subTotal);
-
-    // Prepare order data
+    // Prices and totals are computed on the server from current product prices
     const orderData = {
       shippingAddress: data,
       paymentMethod,
@@ -147,19 +145,29 @@ export default function Checkout() {
         productId: item.productId,
         productVariationId: item.productVariationId,
         quantity: item.quantity,
-        price: item.totalPrice,
       })),
-      subTotal, // Calculated subTotal
-      shippingCost, // Calculated shipping cost
-      tax, // Calculated tax
-      total: subTotal + shippingCost + tax, // Final total
       notes: data.notes,
     };
 
     createOrder(orderData, {
-      onSuccess: (data) => {
-        toast.success("Order created placed successfully");
-        router.push("/user/order");
+      onSuccess: (order) => {
+        if (paymentMethod === "ESEWA") {
+          toast.success("Order placed. Redirecting to eSewa…");
+          payWithEsewa.mutate(
+            { orderId: order.id },
+            {
+              onError: (error) => {
+                // The order exists; the shopper can retry from the order page
+                handleError(error);
+                router.push(`/user/order/${order.id}?payment=error`);
+              },
+            }
+          );
+          return;
+        }
+
+        toast.success("Order placed successfully");
+        router.push("/user/order?success=true");
         setIsSubmitting(false);
       },
       onError: (error) => {
@@ -381,19 +389,17 @@ export default function Checkout() {
                 <h2 className="text-2xl font-semibold mb-4">Payment Method</h2>
                 <RadioGroup
                   value={paymentMethod}
-                  onValueChange={(
-                    value: "CASH_ON_DELIVERY" | "ESEWA" | "KHALTI"
-                  ) => setPaymentMethod(value)}
+                  onValueChange={(value: "CASH_ON_DELIVERY" | "ESEWA") =>
+                    setPaymentMethod(value)
+                  }
                 >
                   <div className="flex items-center space-x-2 mb-2">
                     <RadioGroupItem value="CASH_ON_DELIVERY" id="cash" />
                     <Label htmlFor="cash">Cash on Delivery</Label>
                   </div>
                   <div className="flex items-center space-x-2 mb-2">
-                    <RadioGroupItem value="ESEWA" id="esewa" disabled />
-                    <Label htmlFor="esewa" className="text-muted-foreground">
-                      eSewa (Coming Soon)
-                    </Label>
+                    <RadioGroupItem value="ESEWA" id="esewa" />
+                    <Label htmlFor="esewa">eSewa</Label>
                   </div>
                   <div className="flex items-center space-x-2">
                     <RadioGroupItem value="KHALTI" id="khalti" disabled />
@@ -432,7 +438,8 @@ export default function Checkout() {
                         </p>
                       </div>
                       <span className="font-semibold">
-                        रु. {item.totalPrice.toFixed(2)}
+                        रु.{" "}
+                        {(item.totalDiscountPrice ?? item.totalPrice).toFixed(2)}
                       </span>
                     </div>
                   ))}
@@ -474,7 +481,11 @@ export default function Checkout() {
                   disabled={isSubmitting}
                 >
                   <CreditCard className="mr-2 h-5 w-5" />
-                  {isSubmitting ? "Processing..." : "Place Order"}
+                  {isSubmitting
+                    ? "Processing..."
+                    : paymentMethod === "ESEWA"
+                      ? "Place Order & Pay with eSewa"
+                      : "Place Order"}
                 </Button>
                 {errorMessage && (
                   <p className="mt-4 text-sm text-destructive">

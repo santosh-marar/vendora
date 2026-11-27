@@ -4,13 +4,66 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { formatNepaliDateInEnglish } from "@/lib/nepali-format-date";
-import { api } from "@/trpc/react";
-import { useParams } from "next/navigation";
-import { JsonObject } from "@prisma/client/runtime/library";
+import { useMyOrder } from "@/hooks/api/orders";
+import { useParams, useSearchParams } from "next/navigation";
+import type { Prisma } from "@prisma/client";
+import { Suspense } from "react";
+import { CheckCircle2, Clock, Loader2, XCircle } from "lucide-react";
+import { usePayWithEsewa } from "@/hooks/api/payments";
+import { handleError } from "@/lib/zod-error";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import SecondaryNavbar from "@/components/custom/secondary-navbar";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import Image from "next/image";
+
+type JsonObject = Prisma.JsonObject;
+
+const PAYMENT_BANNERS = {
+  paid: {
+    icon: CheckCircle2,
+    title: "Payment successful",
+    text: "Your eSewa payment was received and your order is confirmed.",
+    className: "border-green-200 bg-green-50 text-green-900",
+  },
+  pending: {
+    icon: Clock,
+    title: "Payment pending",
+    text: "eSewa has not confirmed the payment yet. Check back in a few minutes.",
+    className: "border-yellow-200 bg-yellow-50 text-yellow-900",
+  },
+  failed: {
+    icon: XCircle,
+    title: "Payment failed",
+    text: "The eSewa payment was cancelled or failed. You can try again below.",
+    className: "border-red-200 bg-red-50 text-red-900",
+  },
+  error: {
+    icon: XCircle,
+    title: "Couldn't verify payment",
+    text: "Something went wrong while confirming your payment. If you were charged, contact support with your order number.",
+    className: "border-red-200 bg-red-50 text-red-900",
+  },
+} as const;
+
+/** Shows the outcome eSewa redirected back with (`?payment=paid|failed|pending|error`). */
+function PaymentResultBanner() {
+  const outcome = useSearchParams().get("payment");
+  const banner =
+    outcome && outcome in PAYMENT_BANNERS
+      ? PAYMENT_BANNERS[outcome as keyof typeof PAYMENT_BANNERS]
+      : null;
+  if (!banner) return null;
+
+  const Icon = banner.icon;
+  return (
+    <Alert className={`mb-6 ${banner.className}`}>
+      <Icon className="h-4 w-4" />
+      <AlertTitle>{banner.title}</AlertTitle>
+      <AlertDescription>{banner.text}</AlertDescription>
+    </Alert>
+  );
+}
 
 interface ShippingAddress {
   fullName: string;
@@ -32,11 +85,18 @@ export default function OrderDetailsPage() {
   const params = useParams();
   const orderId = params.id as string;
 
-  const getMyOrders = api.order.getMyOrderById.useQuery(orderId, {
+  const getMyOrders = useMyOrder(orderId, {
     enabled: Boolean(params.id),
   });
 
   const order = getMyOrders.data;
+  const payWithEsewa = usePayWithEsewa();
+
+  const canPayWithEsewa =
+    order?.payment?.method === "ESEWA" &&
+    order.payment.status !== "PAID" &&
+    order.payment.status !== "REFUNDED" &&
+    order.status !== "CANCELLED";
 
   // console.log("order", order?.createdAt);
 
@@ -50,6 +110,9 @@ export default function OrderDetailsPage() {
       <>
         <SecondaryNavbar pageName="Order Details"/>
         <div className="custom-layout mb-16">
+          <Suspense fallback={null}>
+            <PaymentResultBanner />
+          </Suspense>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <Card className="md:col-span-2 shadow-none">
               <CardHeader>
@@ -151,9 +214,11 @@ export default function OrderDetailsPage() {
                     <span>Status:</span>
                     <Badge
                       variant={
-                        order?.payment?.status === "PENDING"
-                          ? "secondary"
-                          : "outline"
+                        order?.payment?.status === "FAILED"
+                          ? "destructive"
+                          : order?.payment?.status === "PENDING"
+                            ? "secondary"
+                            : "outline"
                       }
                     >
                       {order?.payment?.status}
@@ -163,6 +228,29 @@ export default function OrderDetailsPage() {
                     <span>Amount:</span>
                     <span>रु. {order?.payment?.amount.toFixed(2)}</span>
                   </div>
+                  {canPayWithEsewa && (
+                    <Button
+                      className="mt-4 w-full bg-[#60bb46] text-white hover:bg-[#4fa037]"
+                      disabled={payWithEsewa.isPending || payWithEsewa.isSuccess}
+                      onClick={() =>
+                        payWithEsewa.mutate(
+                          { orderId },
+                          { onError: (error) => handleError(error) }
+                        )
+                      }
+                    >
+                      {payWithEsewa.isPending || payWithEsewa.isSuccess ? (
+                        <>
+                          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                          Redirecting to eSewa…
+                        </>
+                      ) : order?.payment?.status === "FAILED" ? (
+                        "Retry payment with eSewa"
+                      ) : (
+                        "Pay with eSewa"
+                      )}
+                    </Button>
+                  )}
                 </CardContent>
               </Card>
             </div>
