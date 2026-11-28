@@ -1,13 +1,17 @@
 "use client";
 
-import { Suspense } from "react";
 import { CreateProductForm } from "./form/create-product";
-import { api } from "@/trpc/react";
+import { useProductCategories } from "@/hooks/api/products";
+import { useMyShops } from "@/hooks/api/shops";
 import { ProductsTable } from "./products-table";
 
 export default function ProductManagerComponent() {
-  const [shops] = api.shop.getMyShops.useSuspenseQuery();
-  const [categories] = api.productCategory.getAll.useSuspenseQuery();
+  const { data: shops } = useMyShops();
+  const { data: categories } = useProductCategories();
+
+  if (!shops || !categories) {
+    return <div className="container mx-auto p-4 lg:p-8">Loading...</div>;
+  }
 
   return (
     <div className="container mx-auto p-4 lg:p-8">
@@ -20,9 +24,6 @@ export default function ProductManagerComponent() {
           <ProductsTable shops={shops} categories={categories} />
         </div>
       </div>
-      <Suspense fallback={<div>Loading...</div>}>
-        {/* <ProductsTable /> */}
-      </Suspense>
     </div>
   );
 }

@@ -24,12 +24,12 @@ import { Slider } from "@/components/ui/slider";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import { api } from "@/trpc/react";
+import { useStorefrontProducts } from "@/hooks/api/products";
 import { cn } from "@/lib/utils";
 import MobileNavbar from "@/components/custom/mobile-navbar";
 import { ProductCard } from "@/components/custom/product/product-card";
 import { Footer } from "@/components/custom/footer";
-import { useSession } from "next-auth/react";
+import { useSession } from "@/lib/auth-client";
 import AvatarDropdown from "@/components/custom/avatar-dropdown";
 import { useDebounce } from "@/hooks/use-debounce";
 
@@ -57,7 +57,7 @@ export default function ProductsPage() {
   // console.log("debouncedSearchTerm", debouncedSearchTerm);
 
 
-  const { data, isLoading } = api.product.getAllProducts.useQuery({
+  const { data, isLoading } = useStorefrontProducts({
     page: 1,
     pageSize: 10,
     sortBy: sortOrder ? "price" : "createdAt",
@@ -179,8 +179,7 @@ export default function ProductsPage() {
                   <AvatarDropdown user={user} />
                 ) : (
                   <Button className="rounded-full font-medium">
-                    {/* href={session ? "/api/auth/signout" : "/api/auth/signin"} */}
-                    <Link href="/api/auth/signin">Login</Link>
+                    <Link href="/auth/login">Login</Link>
                   </Button>
                 )}
               </div>

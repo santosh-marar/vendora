@@ -19,7 +19,7 @@ import { TShirtAttributesFields } from "@/app/seller/_components/custom/product/
 import { PantAttributesFields } from "@/app/seller/_components/custom/product/form/attribute/pant";
 import { useEffect, useRef, useState } from "react";
 import { ImageUploaderRef } from "@/@types/image";
-import { api } from "@/trpc/react";
+import { useCreateProductVariation, useDeleteProductVariation, useUpsertVariationAttributes } from "@/hooks/api/products";
 import {
   GenericAttributesSchema,
   HoodieAttributesSchema,
@@ -94,14 +94,14 @@ type FormSchema = z.infer<typeof formSchema>;
 
 // Setup mutations
 const setupMutations = () => ({
-  tShirtMutation: api.productAttribute.upsertTShirtAttributes.useMutation(),
-  pantMutation: api.productAttribute.upsertPantAttributes.useMutation(),
-  shoeMutation: api.productAttribute.upsertShoeAttributes.useMutation(),
-  shirtMutation: api.productAttribute.upsertShirtAttributes.useMutation(),
-  jacketMutation: api.productAttribute.upsertJacketAttributes.useMutation(),
+  tShirtMutation: useUpsertVariationAttributes("tshirt"),
+  pantMutation: useUpsertVariationAttributes("pant"),
+  shoeMutation: useUpsertVariationAttributes("shoe"),
+  shirtMutation: useUpsertVariationAttributes("shirt"),
+  jacketMutation: useUpsertVariationAttributes("jacket"),
   undergarmentMutation:
-    api.productAttribute.upsertUndergarmentAttributes.useMutation(),
-  genericMutation: api.productAttribute.upsertGenericAttributes.useMutation(),
+    useUpsertVariationAttributes("undergarment"),
+  genericMutation: useUpsertVariationAttributes("generic"),
 });
 
 // Component for rendering attribute fields based on category
@@ -143,9 +143,9 @@ export default function AddVariationPage() {
   const [productImage, setProductImage] = useState("");
   const variationImageRefs = useRef<ImageUploaderRef>(null);
 
-  const createProductVariation = api.productVariation.create.useMutation();
+  const createProductVariation = useCreateProductVariation();
   const mutations = setupMutations();
-  const deleteProductVariation = api.productVariation.delete.useMutation();
+  const deleteProductVariation = useDeleteProductVariation();
 
   // Initialize form
   const form = useForm<FormSchema>({

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import { api } from "@/trpc/react";
+import { useCreateShopCategory, useDeleteShopCategory, useShopCategories, useUpdateShopCategory } from "@/hooks/api/shops";
 import { Button } from "@/components/ui/button";
 import {
   Form,
@@ -28,10 +28,9 @@ import { ShopCategory, shopCategorySchema } from "@/validation/shop-category";
 
 export function ShopCategoryCard() {
   const [editingId, setEditingId] = useState<string | null>(null);
-  const utils = api.useUtils();
 
   const { data: shopCategories } =
-    api.shopCategory.getAllShopCategory.useQuery();
+    useShopCategories();
 
   const form = useForm<ShopCategory>({
     resolver: zodResolver(shopCategorySchema),
@@ -41,23 +40,20 @@ export function ShopCategoryCard() {
     },
   });
 
-  const createShopCategory = api.shopCategory.createShopCategory.useMutation({
+  const createShopCategory = useCreateShopCategory({
     onSuccess: async () => {
-      await utils.shopCategory.getAllShopCategory.invalidate();
       form.reset();
     },
   });
 
-  const updateShopCategory = api.shopCategory.updateShopCategory.useMutation({
+  const updateShopCategory = useUpdateShopCategory({
     onSuccess: async () => {
-      await utils.shopCategory.getAllShopCategory.invalidate();
       setEditingId(null);
     },
   });
 
-  const deleteShopCategory = api.shopCategory.deleteShopCategory.useMutation({
+  const deleteShopCategory = useDeleteShopCategory({
     onSuccess: async () => {
-      await utils.shopCategory.getAllShopCategory.invalidate();
     },
   });
 

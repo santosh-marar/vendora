@@ -20,7 +20,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { api } from "@/trpc/react";
+import { useUpdateOrder, useUpdatePayment } from "@/hooks/api/orders";
 import { toast } from "sonner";
 import type { PaymentStatus } from "@/@types/payment";
 import {
@@ -62,13 +62,11 @@ export function StatusUpdateDialog({
     useState<OrderStatus>(orderStatus);
   const [newPaymentStatus, setNewPaymentStatus] =
     useState<PaymentStatus>(paymentStatus);
-  const utils = api.useUtils();
 
   const { mutate: updateOrderStatus, isPending: isOrderUpdating } =
-    api.order.updateOrderByAdminById.useMutation({
+    useUpdateOrder({
       onSuccess: () => {
         toast.success("Order status updated successfully");
-        utils.order.getAllOrder.invalidate();
         setOpen(false);
       },
       onError: (error) => {
@@ -77,10 +75,9 @@ export function StatusUpdateDialog({
     });
 
   const { mutate: updatePaymentStatus, isPending: isPaymentUpdating } =
-    api.payment.update.useMutation({
+    useUpdatePayment({
       onSuccess: () => {
         toast.success("Payment status updated successfully");
-        utils.order.getAllOrder.invalidate();
         setOpen(false);
       },
       onError: (error) => {

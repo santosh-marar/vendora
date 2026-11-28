@@ -7,7 +7,7 @@ import { PlusCircle } from "lucide-react";
 import { HomeCarouselForm } from "./form";
 import { HomeCarouselTable } from "./table";
 import { toast } from "sonner";
-import { api } from "@/trpc/react";
+import { useHomeCarousels } from "@/hooks/api/home-carousels";
 import { HomeCarouselDialog } from "./dialog";
 
 export type HomeCarouselItem = {
@@ -33,7 +33,7 @@ export default function HomeCarouselPage() {
     data: carouselItems,
     isLoading,
     refetch,
-  } = api.homeCarousel.getAll.useQuery();
+  } = useHomeCarousels();
 
   const handleEdit = (item: HomeCarouselItem) => {
     setSelectedItem(item);

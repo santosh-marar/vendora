@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { api } from "@/trpc/react";
+import { useUsers } from "@/hooks/api/users";
 import { DataTable } from "./data-table";
 import { columns } from "./columns";
 import { Button } from "@/components/ui/button";
@@ -26,7 +26,7 @@ export default function UserManagerComponent() {
 
   const debouncedSearch = useDebounce(search, 500);
 
-  const { data, isLoading } = api.user.getAll.useQuery({
+  const { data, isLoading } = useUsers({
     page,
     pageSize,
     sortBy,

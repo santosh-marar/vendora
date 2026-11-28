@@ -13,6 +13,7 @@ import {
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { Separator } from "@/components/ui/separator";
 import { capitalize } from "@/lib/utils";
+import { NotificationBell } from "@/components/custom/notification-bell";
 
 export default function DashboardHeader() {
   const pathname = usePathname();
@@ -51,6 +52,7 @@ export default function DashboardHeader() {
           })}
         </BreadcrumbList>
       </Breadcrumb>
+      <NotificationBell className="ml-auto" />
     </header>
   );
 }

@@ -2,7 +2,8 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import { toast } from "sonner";
-import { api } from "@/trpc/react";
+import { useCreateHomeCarousel, useUpdateHomeCarousel } from "@/hooks/api/home-carousels";
+import { useStorefrontProducts } from "@/hooks/api/products";
 import {
   addHomeCarouselSchema,
   updateHomeCarouselSchema,
@@ -93,7 +94,7 @@ export function HomeCarouselForm({
   const imageRef = useRef<ImageUploaderRef>(null);
   const bgImageRef = useRef<ImageUploaderRef>(null);
 
-  const { data } = api.product.getAllProducts.useQuery({
+  const { data } = useStorefrontProducts({
     page: 1,
     pageSize: 10,
     search: debouncedSearchTerm,
@@ -149,10 +150,9 @@ export function HomeCarouselForm({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedProductId, products]);
 
-  const createMutation = api.homeCarousel.create.useMutation({
+  const createMutation = useCreateHomeCarousel({
     onSuccess: async () => {
       toast.success("Carousel created successfully");
-      await api.useUtils().homeCarousel.getAll.invalidate();
       onSuccess();
     },
     onError: (error) => {
@@ -160,10 +160,9 @@ export function HomeCarouselForm({
     },
   });
 
-  const updateMutation = api.homeCarousel.update.useMutation({
+  const updateMutation = useUpdateHomeCarousel({
     onSuccess: async () => {
       toast.success("Carousel updated successfully");
-      await api.useUtils().homeCarousel.getAll.invalidate();
       onSuccess();
     },
     onError: (error) => {

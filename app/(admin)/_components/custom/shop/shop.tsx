@@ -2,7 +2,7 @@
 import React, { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { api } from "@/trpc/react";
+import { useCreateShop, useDeleteShop, useShopCategories, useShops, useUpdateShop } from "@/hooks/api/shops";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import {
   Select,
@@ -35,13 +35,13 @@ const ShopManagerComponent = () => {
     refetch,
     isLoading,
     isError,
-  } = api.shop.getAll.useQuery();
+  } = useShops();
 
   const { data: shopCategories } =
-    api.shopCategory.getAllShopCategory.useQuery();
+    useShopCategories();
 
   // Create or update shop mutation
-  const createOrUpdateShop = api.shop.create.useMutation({
+  const createOrUpdateShop = useCreateShop({
     onSuccess: () => {
       refetch();
       resetForm();
@@ -49,7 +49,7 @@ const ShopManagerComponent = () => {
   });
 
   // Update shop mutation
-  const updateShop = api.shop.update.useMutation({
+  const updateShop = useUpdateShop({
     onSuccess: () => {
       refetch();
       resetForm();
@@ -57,7 +57,7 @@ const ShopManagerComponent = () => {
   });
 
   // Delete shop mutation with their logo using the useImageDelete hook
-  const deleteShop = api.shop.delete.useMutation({
+  const deleteShop = useDeleteShop({
     onSuccess: (_, variables) => {
       const shopToDelete = shops?.find((shop) => shop.id === variables.id);
 

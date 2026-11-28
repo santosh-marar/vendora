@@ -41,7 +41,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
-import { api } from "@/trpc/react";
+import { useDeleteDiscount, useSellerDiscounts, useSellerVariationDiscounts } from "@/hooks/api/discounts";
 import { DiscountScope, DiscountType } from "@prisma/client";
 import Link from "next/link";
 import { DeleteConfirmationDialog } from "@/components/custom/delete-confirmation-dialog";
@@ -228,16 +228,14 @@ export default function DiscountTable() {
   });
 
   const { data: discountList, isLoading } =
-    api.discount.sellerList.useQuery(filters);
-  const deleteMutation = api.discount.delete.useMutation();
-  const utils = api.useUtils();
+    useSellerDiscounts(filters);
+  const deleteMutation = useDeleteDiscount();
 
-  const { data } = api.discount.getProductDiscountVariations.useQuery();
+  const { data } = useSellerVariationDiscounts();
   console.log("data",data)
 
   const handleDeleteDiscount = async (discountId: string) => {
     await deleteMutation.mutateAsync({ id: discountId });
-    await utils.discount.sellerList.invalidate();
   };
 
   const handleFilterChange = (key: keyof typeof filters, value: any) => {

@@ -3,7 +3,7 @@
 import { ColumnDef } from "@tanstack/react-table";
 import { format } from "date-fns";
 import {  MoreHorizontal, Trash2 } from "lucide-react";
-import { api } from "@/trpc/react";
+import { useRemoveVariationDiscounts, useSellerVariationDiscounts } from "@/hooks/api/discounts";
 import { toast } from "sonner";
 import { handleError } from "@/lib/zod-error";
 import { Button } from "@/components/ui/button";
@@ -124,12 +124,10 @@ const columns = (
 ];
 
 export default function DiscountVariationsTable() {
-  const utils = api.useUtils();
 
-  const { mutate } = api.discount.deleteVariationDiscounts.useMutation({
+  const { mutate } = useRemoveVariationDiscounts({
     onSuccess: () => {
       toast.success("Discount removed successfully");
-      utils.discount.getProductDiscountVariations.invalidate();
     },
     onError: (error) => handleError(error),
   });
@@ -142,7 +140,7 @@ export default function DiscountVariationsTable() {
   };
 
   const { data, isLoading } =
-    api.discount.getProductDiscountVariations.useQuery();
+    useSellerVariationDiscounts();
 
     console.log(data)
 

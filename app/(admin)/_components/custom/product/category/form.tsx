@@ -23,7 +23,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
-import { api } from "@/trpc/react";
+import { useCreateProductCategory, useProductCategories } from "@/hooks/api/products";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { ProductCategoryTable } from "./table";
 import { createProductCategorySchema, ProductCategory } from "@/validation/product/category";
@@ -32,13 +32,12 @@ import { z } from "zod";
 type CreateProductCategory = z.infer<typeof createProductCategorySchema>;
 
 export function ProductCategoryForm() {
-  const utils = api.useUtils();
   const [isLoading, setIsLoading] = useState(false);
   const [categories, setCategories] = useState<ProductCategory[]>([]);
   const [error, setError] = useState<string | null>(null);
 
-  const getAllProductCategories = api.productCategory.getAll.useQuery();
-  const createProductCategory = api.productCategory.create.useMutation();
+  const getAllProductCategories = useProductCategories();
+  const createProductCategory = useCreateProductCategory();
 
   const form = useForm<CreateProductCategory>({
     resolver: zodResolver(createProductCategorySchema),
@@ -61,7 +60,6 @@ export function ProductCategoryForm() {
     try {
       await createProductCategory.mutateAsync(values);
       form.reset();
-      utils.productCategory.getAll.invalidate();
     } catch (error) {
       console.error("Error submitting form:", error);
       if (error instanceof Error) {

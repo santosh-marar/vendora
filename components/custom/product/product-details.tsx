@@ -26,11 +26,11 @@ import { Badge } from "../../ui/badge";
 import { DesktopNavbar } from "../desktop-navbar";
 import MobileNavbar from "../mobile-navbar";
 import useBack from "@/hooks/use-back";
-import { useSession } from "next-auth/react";
+import { useSession } from "@/lib/auth-client";
 import { toast } from "sonner";
 import { renderAttributes } from "./render-attribute";
 import { ProductVariation } from "@/@types/product";
-import { api } from "@/trpc/react";
+import { useAddCartItem } from "@/hooks/api/cart";
 import SecondaryNavbar from "../secondary-navbar";
 import { useRouter } from "next/navigation";
 import { calculateDiscount } from "./product-card";
@@ -54,14 +54,12 @@ export default function ProductPage({ product }: { product: Product }) {
   const [quantity, setQuantity] = useState(1);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
 
-  const utils = api.useUtils();
 
   const session = useSession();
   const router = useRouter();
 
-  const addCart = api.cart.addItem.useMutation({
+  const addCart = useAddCartItem({
     onSuccess: () => {
-      utils.cart.getCart.invalidate();
       toast.success("Product added to cart successfully");
     },
   });
@@ -132,11 +130,8 @@ export default function ProductPage({ product }: { product: Product }) {
       productId: product.id,
       productVariationId: selectedVariation.id,
       quantity,
-      totalPrice: selectedVariation.price * quantity,
-      totalDiscountPrice: (selectedVariation.price- selectedVariation?.discountPrice) * quantity || 0,
     });
 
-    utils.cart.invalidate();
 
     // router.push("/user/cart");
   };

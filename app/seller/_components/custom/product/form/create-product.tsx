@@ -27,7 +27,7 @@ import {
   CreateProduct,
   createProductSchema,
 } from "@/validation/product/product";
-import { api } from "@/trpc/react";
+import { useCreateProduct } from "@/hooks/api/products";
 import { ImageUploader } from "@/components/custom/image-uploader";
 import { ImageUploaderRef } from "@/@types/image";
 import { handleError } from "@/lib/zod-error";
@@ -47,7 +47,6 @@ export function CreateProductForm({
 
   const logoRef = useRef<ImageUploaderRef>(null);
 
-  const utils=api.useUtils()
 
   const form = useForm<CreateProduct>({
     resolver: zodResolver(createProductSchema),
@@ -61,10 +60,9 @@ export function CreateProductForm({
     },
   });
 
-  const createProduct = api.product.create.useMutation({
+  const createProduct = useCreateProduct({
     onSuccess: () => {
       toast.success("Product created successfully");
-      utils.product.getMyProducts.invalidate();
       // router.push("/products");
     },
     onError: (error) => {

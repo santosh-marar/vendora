@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { api } from "@/trpc/react";
+import { useSellerOrders } from "@/hooks/api/orders";
 import { columns } from "./columns";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -46,7 +46,7 @@ export default function OrderManagementComponent() {
   >(undefined);
   const [priceRange, setPriceRange] = useState<[number, number]>([0, 1000]);
 
-  const { data, isLoading } = api.order.getSellerOrders.useQuery({
+  const { data, isLoading } = useSellerOrders({
     page,
     pageSize,
     // @ts-ignore

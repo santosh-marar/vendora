@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import { auth } from "./server/auth";
+import { getSession } from "./server/auth";
 
 // Define user roles type based on your session structure
 type UserRole = "user" | "admin" | "seller" | "super-admin";
@@ -117,8 +117,10 @@ export default async function proxy(req: NextRequest) {
   const { nextUrl } = req;
   const path = nextUrl.pathname;
 
-  // Skip middleware for static files and resources
+  // Skip middleware for static files, resources and the REST API
+  // (API route handlers enforce their own auth and return JSON 401/403).
   if (
+    path.startsWith("/api/") ||
     path.startsWith("/_next") ||
     path.startsWith("/static") ||
     path.includes(".") ||
@@ -127,8 +129,8 @@ export default async function proxy(req: NextRequest) {
     return NextResponse.next();
   }
 
-  // Get the session using Auth.js v5
-  const session = await auth();
+  // Better Auth session (includes the user's roles)
+  const session = await getSession(req.headers);
 
   // Get authentication status and roles from the session
   const isAuthenticated = !!session?.user;
@@ -140,8 +142,9 @@ export default async function proxy(req: NextRequest) {
   if (!canAccess) {
     // You might want to redirect to login for authenticated routes
     if (!isAuthenticated && !ROUTE_ACCESS.PUBLIC.includes(path)) {
-      // return NextResponse.redirect(new URL("/auth/login", req.url));
-      return NextResponse.redirect(new URL("/api/auth/signin", req.url));
+      const login = new URL("/auth/login", req.url);
+      login.searchParams.set("callbackUrl", path + nextUrl.search);
+      return NextResponse.redirect(login);
     }
     // Otherwise redirect to 404
     return NextResponse.redirect(new URL("/404", req.url));

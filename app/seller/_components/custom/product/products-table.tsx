@@ -5,7 +5,7 @@ import type { ColumnDef } from "@tanstack/react-table";
 import { Button } from "@/components/ui/button";
 import { ArrowUpDown, MoreHorizontal, Pencil, Trash } from "lucide-react";
 import { toast } from "sonner";
-import { api } from "@/trpc/react";
+import { useDeleteProduct, useShopProducts } from "@/hooks/api/products";
 import { DataTable } from "@/components/ui/data-table";
 import { DeleteConfirmationDialog } from "@/components/custom/delete-confirmation-dialog";
 import {
@@ -41,7 +41,7 @@ export function ProductsTable({ shops, categories }: ProductsTableProps) {
   const shopId = shops?.[0]?.id;
 
   const { data, isError, isLoading, refetch } =
-    api.product.getMyProducts.useQuery(
+    useShopProducts(
       {
         shopId,
         page: 1,
@@ -78,7 +78,7 @@ export function ProductsTable({ shops, categories }: ProductsTableProps) {
   // console.log("getAll", da);
 
 
-  const deleteProduct = api.product.delete.useMutation({
+  const deleteProduct = useDeleteProduct({
     onSuccess: () => {
       toast.success("Product deleted successfully");
       refetch();

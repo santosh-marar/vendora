@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { api } from "@/trpc/react";
+import { useAdminOrders } from "@/hooks/api/orders";
 import { DataTable } from "./data-table";
 import {
   columns,
@@ -45,7 +45,7 @@ export default function OrderManagementComponent() {
 
   const debouncedSearch=useDebounce(search, 300);
 
-  const { data, isLoading } = api.order.getAllOrder.useQuery({
+  const { data, isLoading } = useAdminOrders({
     page,
     pageSize,
     sortBy,

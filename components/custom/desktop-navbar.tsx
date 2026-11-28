@@ -6,8 +6,9 @@ import Link from "next/link";
 import { ShoppingCart, Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { useSession } from "next-auth/react";
+import { useSession } from "@/lib/auth-client";
 import AvatarDropdown from "./avatar-dropdown";
+import { NotificationBell } from "./notification-bell";
 
 export function DesktopNavbar() {
   const router = useRouter();
@@ -55,6 +56,8 @@ export function DesktopNavbar() {
               />
             </div>
           </div>
+          {/* Notifications are reachable on every screen size */}
+          <NotificationBell className="ml-2 h-12 w-12 md:mr-2" />
           <div className="md:flex items-center space-x-4 hidden">
             <Button
               variant="ghost"
@@ -73,8 +76,7 @@ export function DesktopNavbar() {
               <AvatarDropdown user={user} />
             ) : (
               <Button className="rounded-full font-medium">
-                {/* href={session ? "/api/auth/signout" : "/api/auth/signin"} */}
-                <Link href="/api/auth/signin">Login</Link>
+                <Link href="/auth/login">Login</Link>
               </Button>
             )}
           </div>

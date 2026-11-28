@@ -2,7 +2,7 @@
 import React, { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { api } from "@/trpc/react";
+import { useCreateShop, useDeleteShop, useMyShops, useShopCategories, useUpdateShop } from "@/hooks/api/shops";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import {
   Select,
@@ -44,7 +44,7 @@ export const ShopComponent = () => {
     refetch,
     isLoading,
     isError,
-  } = api.shop.getMyShops.useQuery();
+  } = useMyShops();
 
   if (shops) {
     if (shops?.length > 0) {
@@ -55,10 +55,10 @@ export const ShopComponent = () => {
 
 
   const { data: shopCategories } =
-    api.shopCategory.getAllShopCategory.useQuery();
+    useShopCategories();
 
   // Create or update shop mutation
-  const createOrUpdateShop = api.shop.create.useMutation({
+  const createOrUpdateShop = useCreateShop({
     onSuccess: () => {
       refetch();
       resetForm();
@@ -66,7 +66,7 @@ export const ShopComponent = () => {
   });
 
   // Update shop mutation
-  const updateShop = api.shop.update.useMutation({
+  const updateShop = useUpdateShop({
     onSuccess: () => {
       refetch();
       resetForm();
@@ -74,7 +74,7 @@ export const ShopComponent = () => {
   });
 
   // Delete shop mutation with their logo using the useImageDelete hook
-  const deleteShop = api.shop.delete.useMutation({
+  const deleteShop = useDeleteShop({
     onSuccess: (_, variables) => {
       const shopToDelete = shops?.find((shop) => shop.id === variables.id);
 

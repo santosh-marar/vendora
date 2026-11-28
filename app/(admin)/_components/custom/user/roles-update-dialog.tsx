@@ -27,7 +27,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { toast } from "sonner";
-import { api } from "@/trpc/react";
+import { useAddUserRole, useRemoveUserRole, useRoles, useUser } from "@/hooks/api/users";
 import { Badge } from "@/components/ui/badge";
 import { X } from "lucide-react";
 import { handleError } from "@/lib/zod-error";
@@ -46,20 +46,17 @@ export function ChangeUserRoleDialog({
   children: React.ReactNode;
 }) {
   const [open, setOpen] = useState(false);
-  const utils = api.useUtils();
 
-  const { data: allRoles } = api.user.getRoles.useQuery();
+  const { data: allRoles } = useRoles();
 
-  const { data: userData } = api.user.getById.useQuery(userId, {
+  const { data: userData } = useUser(userId, {
     enabled: open,
   });
 
   // Mutation for adding a role
-  const addRoleMutation = api.user.addUserRole.useMutation({
+  const addRoleMutation = useAddUserRole({
     onSuccess: async () => {
       toast.success("Role added successfully");
-      await utils.user.getById.invalidate(userId);
-      await utils.user.getAll.invalidate();
       form.reset({ userId, roleId: "" });
     },
     onError: (error) => {
@@ -68,11 +65,9 @@ export function ChangeUserRoleDialog({
   });
 
   // Mutation for removing a role
-  const removeRoleMutation = api.user.removeUserRole.useMutation({
+  const removeRoleMutation = useRemoveUserRole({
     onSuccess: async () => {
       toast.success("Role removed successfully");
-      await utils.user.getById.invalidate(userId);
-      await utils.user.getAll.invalidate();
     },
     onError: (error) => {
       handleError(error);

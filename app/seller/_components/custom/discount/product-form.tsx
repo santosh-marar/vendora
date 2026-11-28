@@ -37,7 +37,9 @@ import {
   Product,
   ProductVariation,
 } from "@prisma/client";
-import { api } from "@/trpc/react";
+import { useAddVariationDiscounts, useSellerDiscounts } from "@/hooks/api/discounts";
+import { useShopProducts } from "@/hooks/api/products";
+import { useMyShops } from "@/hooks/api/shops";
 import Image from "next/image";
 import { handleError } from "@/lib/zod-error";
 import { toast } from "sonner";
@@ -78,10 +80,10 @@ export default function ProductVariationDiscountForm() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [success, setSuccess] = useState(false);
 
-  const [shops] = api.shop.getMyShops.useSuspenseQuery();
+  const { data: shops } = useMyShops();
   const shopId = shops?.[0]?.id;
 
-  const { data: productsData } = api.product.getMyProducts.useQuery(
+  const { data: productsData } = useShopProducts(
     {
       shopId: shopId as string,
       page: 1,
@@ -94,7 +96,7 @@ export default function ProductVariationDiscountForm() {
 
   const products = productsData?.products as ProductWithVariations[];
 
-  const { data: discountsData } = api.discount.sellerList.useQuery({
+  const { data: discountsData } = useSellerDiscounts({
     page: 1,
     pageSize: 100,
   });
@@ -129,7 +131,7 @@ export default function ProductVariationDiscountForm() {
   };
 
   const { mutate: createDiscount } =
-    api.discount.addVariationDiscounts.useMutation({
+    useAddVariationDiscounts({
       onSuccess: () => {
         toast.success("Product discount created successfully");
       },

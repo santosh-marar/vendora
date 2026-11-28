@@ -1,10 +1,10 @@
 "use client";
 
-import { api } from "@/trpc/react";
+import { useStorefrontProducts } from "@/hooks/api/products";
 import { ProductCard } from "./product-card";
 
 const HomeProduct = () => {
-  const { data, isLoading, error } = api.product.getAllProducts.useQuery({
+  const { data, isLoading, error } = useStorefrontProducts({
     page: 1,
     pageSize: 10
   });
