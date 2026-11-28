@@ -1,6 +1,5 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
 import { CircleUser, Home, Search, ShoppingCart } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -17,23 +16,26 @@ const navItems = [
 function MobileNavbar() {
   const pathname = usePathname();
 
-
   return (
-    <footer
-      className={cn(
-        "fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 shadow-2xs md:hidden transition-transform duration-300"
-      )}
+    <nav
+      aria-label="Primary"
+      className="glass-bar fixed inset-x-0 bottom-0 z-40 border-t border-border/60 pb-[env(safe-area-inset-bottom)] md:hidden"
     >
-      <nav className="flex justify-around items-center h-14">
+      <ul className="flex h-14 items-stretch justify-around">
         {navItems.map((item) => (
-          <NavItem
-            key={item.href}
-            {...item}
-            isActive={pathname === item.href}
-          />
+          <li key={item.href} className="flex-1">
+            <NavItem
+              {...item}
+              isActive={
+                item.href === "/"
+                  ? pathname === "/"
+                  : pathname.startsWith(item.href)
+              }
+            />
+          </li>
         ))}
-      </nav>
-    </footer>
+      </ul>
+    </nav>
   );
 }
 
@@ -48,15 +50,18 @@ function NavItem({ href, icon: Icon, label, isActive }: NavItemProps) {
   return (
     <Link
       href={href}
+      aria-current={isActive ? "page" : undefined}
       className={cn(
-        "flex flex-col items-center justify-center w-full h-full transition-colors duration-200",
-        isActive ? "text-primary border-primary" : "text-gray-400  hover:text-gray-600"
+        "flex h-full flex-col items-center justify-center gap-0.5 outline-none",
+        "transition-[color,transform] duration-150 ease-snappy active:scale-95 motion-reduce:active:scale-100",
+        "focus-visible:bg-accent",
+        isActive ? "text-foreground" : "text-muted-foreground"
       )}
     >
-      <div className="relative">
-        <Icon size={20} strokeWidth={isActive ? 2.5 : 2} />
-      </div>
-      <p className={cn("text-xs mt-1", isActive && "font-medium")}>{label}</p>
+      <Icon className="size-5" strokeWidth={isActive ? 2.4 : 2} />
+      <span className={cn("text-[11px]", isActive && "font-semibold")}>
+        {label}
+      </span>
     </Link>
   );
 }

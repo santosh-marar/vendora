@@ -6,27 +6,16 @@ import HomeProduct from "@/components/custom/product/home-product";
 
 export default function Page() {
   return (
-    <div className="min-h-screen flex flex-col">
-      <div className="">
-        <DesktopNavbar />
+    <div className="flex min-h-screen flex-col">
+      <DesktopNavbar />
 
-        <main className="container mx-auto p-4 md:p-8">
-          {/* Featured Section */}
-          <section className="mb-12"><HomeCarousel /></section>
+      {/* Bottom padding on mobile keeps the last row clear of the tab bar */}
+      <main className="flex-1 pb-20 md:pb-0">
+        <HomeCarousel />
+        <HomeProduct />
+      </main>
 
-          {/* Product Grid */}
-          <section>
-            {/* <div className="mb-8 flex items-center justify-between">
-            <h2 className="text-2xl font-bold">Featured Products</h2>
-            <button className="text-sm font-medium text-gray-600 transition-colors hover:text-black">
-              View all
-            </button>
-          </div> */}
-            <HomeProduct />
-          </section>
-        </main>
-        <MobileNavbar />
-      </div>
+      <MobileNavbar />
       <Footer />
     </div>
   );

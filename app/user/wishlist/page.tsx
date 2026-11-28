@@ -11,6 +11,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import Link from "next/link"
 import Image from "next/image";
 import SecondaryNavbar from "@/components/custom/secondary-navbar";
+import { ListSkeleton } from "@/components/custom/skeletons";
 
 
 export default function WishlistPage() {
@@ -29,11 +30,8 @@ export default function WishlistPage() {
   // Loading state
   if (isLoading) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[50vh] p-8">
-        <Loader2 className="h-12 w-12 text-primary animate-spin mb-4" />
-        <h3 className="text-xl font-medium text-muted-foreground">
-          Loading your wishlist...
-        </h3>
+      <div className="custom-layout max-w-3xl">
+        <ListSkeleton rows={3} label="Loading your wishlist" />
       </div>
     );
   }

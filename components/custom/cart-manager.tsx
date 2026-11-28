@@ -16,6 +16,9 @@ import { toast } from "sonner";
 import { useEffect, useState } from "react";
 import OrderSummary from "./order-summary";
 import { useSession } from "@/lib/auth-client";
+import { ListSkeleton } from "@/components/custom/skeletons";
+import { StateMessage } from "@/components/custom/state-message";
+import { ShoppingBag, TriangleAlert } from "lucide-react";
 
 export default function ShoppingCart() {
   const session = useSession();
@@ -57,37 +60,51 @@ export default function ShoppingCart() {
 
   if (!session.data)
     return (
-      <div className="flex items-center justify-center w-full h-[calc(100vh-80px)]">
-        {" "}
-        {/* Adjust height to prevent full screen stretch */}
-        <Button className="rounded-full font-medium">
-          <Link href="/auth/login">Login</Link>
-        </Button>
-      </div>
+      <StateMessage
+        className="min-h-[60vh]"
+        icon={ShoppingBag}
+        title="Log in to see your cart"
+        description="Your cart is saved to your account."
+        action={
+          <Button asChild className="rounded-full">
+            <Link href="/auth/login?callbackUrl=%2Fuser%2Fcart">Log in</Link>
+          </Button>
+        }
+      />
     );
 
   if (isLoading)
     return (
-      <div className="flex items-center justify-center w-full h-[calc(100vh-80px)]">
-        Loading your cart...
+      <div className="custom-layout max-w-3xl">
+        <ListSkeleton rows={3} label="Loading your cart" />
       </div>
     );
 
   if (error)
     return (
-      <div className="flex items-center justify-center w-full h-[calc(100vh-80px)] text-destructive">
-        Error loading cart: {error.message}
-      </div>
+      <StateMessage
+        className="min-h-[60vh]"
+        tone="error"
+        icon={TriangleAlert}
+        title="Couldn't load your cart"
+        description={error.message}
+      />
     );
 
   if (!cart || cart.items.length === 0)
     return (
-      <div className="flex items-center justify-center w-full h-[calc(100vh-80px)]">
-        Your cart is empty.
-      </div>
+      <StateMessage
+        className="min-h-[60vh]"
+        icon={ShoppingBag}
+        title="Your cart is empty"
+        description="Products you add will show up here."
+        action={
+          <Button asChild className="rounded-full">
+            <Link href="/search">Start shopping</Link>
+          </Button>
+        }
+      />
     );
-
-  console.log(cart);
 
   const calculateTotal = () => {
     if (!cart) return 0;

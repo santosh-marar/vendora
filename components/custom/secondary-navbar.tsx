@@ -36,7 +36,7 @@ const SecondaryNavbar: React.FC<SecondaryNavbarProps> = ({
       lastScrollY.current = currentScrollY;
     };
 
-    window.addEventListener("scroll", handleScroll);
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => {
       window.removeEventListener("scroll", handleScroll);
     };
@@ -45,7 +45,7 @@ const SecondaryNavbar: React.FC<SecondaryNavbarProps> = ({
   return (
     <nav
       className={cn(
-        " xl:px-16 md:px-8 px-2 w-full fixed top-0 left-0 right-0 z-40 border h-14 lg:h-16 flex lg:gap-4 items-center justify-start bg-white transition-all duration-300 ease-in-out",
+        "glass-bar xl:px-16 md:px-8 px-2 w-full fixed top-0 left-0 right-0 z-40 border-b border-border/60 h-14 lg:h-16 flex lg:gap-4 items-center justify-start transition-[transform,opacity] duration-200 ease-snappy",
         isVisible ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-full",
         className
       )}
@@ -59,9 +59,7 @@ const SecondaryNavbar: React.FC<SecondaryNavbarProps> = ({
         <ChevronLeft strokeWidth={2} size={32} className="text-primary" />
         <span className="sr-only">Back</span>
       </Button>
-      <h2 className="text-xl md:text-2xl font-medium text-primary">
-        {pageName}
-      </h2>
+      <h1 className="text-lg font-semibold md:text-xl">{pageName}</h1>
     </nav>
   );
 };

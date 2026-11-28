@@ -28,6 +28,9 @@ import { useStorefrontProducts } from "@/hooks/api/products";
 import { cn } from "@/lib/utils";
 import MobileNavbar from "@/components/custom/mobile-navbar";
 import { ProductCard } from "@/components/custom/product/product-card";
+import { ProductGridSkeleton } from "@/components/custom/skeletons";
+import { StateMessage } from "@/components/custom/state-message";
+import { staggerDelay } from "@/lib/format";
 import { Footer } from "@/components/custom/footer";
 import { useSession } from "@/lib/auth-client";
 import AvatarDropdown from "@/components/custom/avatar-dropdown";
@@ -138,14 +141,14 @@ export default function ProductsPage() {
     <div className="min-h-screen flex flex-col">
       <div>
         {/* Header */}
-        <header className="sticky top-0 z-50 w-full border-b py-1 transition-all duration-300 bg-white">
+        <header className="glass-bar sticky top-0 z-50 w-full border-b border-border/60 py-1">
           <div className="container mx-auto px-4">
             {/* Top Navigation */}
             <div className="flex h-16 items-center justify-between">
               {/* Logo: show only on desktop */}
 
-              <Link href="/" className="hidden md:block font-bold text-2xl">
-                LOGO
+              <Link href="/" className="hidden md:block text-xl font-bold tracking-tight">
+                Vendora
               </Link>
 
               {/* Search Bar */}
@@ -453,69 +456,39 @@ export default function ProductsPage() {
             </div>
           </div>
 
-          {/* Product Grid */}
-          <div className="flex-1">
+          {/* Product Grid (bottom padding keeps it clear of the mobile tab bar) */}
+          <div className="flex-1 pb-20 md:pb-0">
             {isLoading ? (
-              <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-                {Array(8)
-                  .fill(0)
-                  .map((_, i) => (
-                    <div
-                      key={i}
-                      className="bg-white rounded-lg overflow-hidden shadow-2xs"
-                    >
-                      <div className="aspect-square bg-gray-200 animate-pulse" />
-                      <div className="p-4 space-y-3">
-                        <div className="h-4 bg-gray-200 rounded animate-pulse" />
-                        <div className="h-4 bg-gray-200 rounded w-2/3 animate-pulse" />
-                        <div className="space-y-2">
-                          <div className="h-4 bg-gray-200 rounded animate-pulse w-1/4" />
-                          <div className="flex gap-1">
-                            {Array(3)
-                              .fill(0)
-                              .map((_, j) => (
-                                <div
-                                  key={j}
-                                  className="h-6 w-8 bg-gray-200 rounded animate-pulse"
-                                />
-                              ))}
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-              </div>
+              <ProductGridSkeleton count={8} className="sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-4" />
             ) : (
               <>
                 {data?.products && data.products.length > 0 ? (
-                  <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 mx-2 md:mx-4 lg:mx-8 my-4 md:my-4 lg:my-8">
-                    {data?.products.map((product) => (
-                      <div
+                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
+                    {data.products.map((product, index) => (
+                      <ProductCard
                         key={product.id}
-                        className="max-w-[248px] mx-auto w-full"
-                      >
-                        {/* @ts-ignore */}
-                        <ProductCard {...product} />
-                      </div>
+                        {...product}
+                        priority={index < 4}
+                        className="animate-rise-in"
+                        style={staggerDelay(index)}
+                      />
                     ))}
                   </div>
                 ) : (
-                  <div className="flex flex-col items-center justify-center py-12 text-center">
-                    <div className="bg-gray-100 p-4 rounded-full mb-4">
-                      <Search className="h-6 w-6 text-gray-400" />
-                    </div>
-                    <h3 className="text-lg font-medium">No products found</h3>
-                    <p className="text-muted-foreground mt-1">
-                      Try adjusting your filters or search term
-                    </p>
-                    <Button
-                      variant="outline"
-                      className="mt-4 rounded-full"
-                      onClick={clearFilters}
-                    >
-                      Clear all filters
-                    </Button>
-                  </div>
+                  <StateMessage
+                    icon={Search}
+                    title="No products found"
+                    description="Try a different search term or remove some filters."
+                    action={
+                      <Button
+                        variant="outline"
+                        className="rounded-full"
+                        onClick={clearFilters}
+                      >
+                        Clear all filters
+                      </Button>
+                    }
+                  />
                 )}
               </>
             )}

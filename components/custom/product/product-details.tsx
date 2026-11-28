@@ -35,6 +35,7 @@ import SecondaryNavbar from "../secondary-navbar";
 import { useRouter } from "next/navigation";
 import { calculateDiscount } from "./product-card";
 import { cn } from "@/lib/utils";
+import { ProductDetailsSkeleton } from "@/components/custom/skeletons";
 
 interface Product {
   id: string;
@@ -78,7 +79,7 @@ export default function ProductPage({ product }: { product: Product }) {
     !product.productVariations ||
     product.productVariations.length === 0
   ) {
-    return <div className="p-4">Loading product details...</div>;
+    return <ProductDetailsSkeleton />;
   }
 
   // Get available variations based on current selection
@@ -166,7 +167,8 @@ export default function ProductPage({ product }: { product: Product }) {
     <>
       <SecondaryNavbar pageName="Product Details" />
 
-      <div className="max-w-2xl mx-auto p-4  md:max-w-6xl py-20">
+      {/* Extra bottom padding on mobile keeps actions clear of the tab bar */}
+      <div className="mx-auto max-w-2xl px-4 pt-20 pb-28 md:max-w-6xl md:pb-20">
         <div className="space-y-4 md:grid md:grid-cols-2 md:gap-6">
           {/* Product Image Carousel */}
           <div className="relative aspect-square mb-6">
@@ -186,7 +188,10 @@ export default function ProductPage({ product }: { product: Product }) {
               src={images[currentImageIndex] || "/placeholder.svg"}
               alt={product.name}
               fill
-              className="object-cover rounded-lg"
+              // Main product image: load it first, at the size it's shown
+              priority
+              sizes="(min-width: 768px) 50vw, 100vw"
+              className="object-cover rounded-xl bg-muted"
             />
             <Button
               variant="ghost"
@@ -276,7 +281,7 @@ export default function ProductPage({ product }: { product: Product }) {
                     >
                       <button
                         onClick={() => handleColorChange(color)}
-                        className={`w-7 h-7 md:w-8 md:h-8 rounded-full border-2 transition-all duration-200 relative ${
+                        className={`w-7 h-7 md:w-8 md:h-8 rounded-full border-2 transition-[border-color,box-shadow,transform] duration-150 active:scale-95 relative ${
                           selectedColor === color
                             ? ""
                             : "border-input hover:border-primary"

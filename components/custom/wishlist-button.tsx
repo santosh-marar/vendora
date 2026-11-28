@@ -56,7 +56,7 @@ export function WishlistActions({
 
   return (
     <div
-      className="absolute right-2 top-2 rounded-full bg-secondary p-1 shadow-md transition-transform duration-200 hover:scale-105 active:scale-95"
+      className="glass-bar absolute right-2 top-2 z-10 flex flex-col overflow-hidden rounded-full shadow-sm ring-1 ring-black/5"
       onClick={(e) => e.stopPropagation()}
     >
       {/* Wishlist toggle button */}
@@ -69,13 +69,15 @@ export function WishlistActions({
           )
         }
         disabled={isToggling}
+        className="size-8 rounded-full"
+        aria-pressed={isInWishlist}
         aria-label={isInWishlist ? "Remove from wishlist" : "Add to wishlist"}
       >
-        {isInWishlist ? (
-          <Heart className="h-6 w-6 text-destructive fill-destructive" />
-        ) : (
-          <Heart className="h-6 w-6" />
-        )}
+        <Heart
+          className={
+            isInWishlist ? "size-4 fill-red-600 text-red-600" : "size-4"
+          }
+        />
       </Button>
 
       {/* Move to cart button (only shows if in wishlist) */}
@@ -93,8 +95,10 @@ export function WishlistActions({
             )
           }
           disabled={isMoving}
+          className="size-8 rounded-full"
+          aria-label="Move to cart"
         >
-          <ShoppingCart className="h-4 w-4" />
+          <ShoppingCart className="size-4" />
         </Button>
       )}
     </div>

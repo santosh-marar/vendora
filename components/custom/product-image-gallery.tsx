@@ -91,7 +91,7 @@ export function ProductImageGallery({
           variant="outline"
           size="icon"
           className={cn(
-            "absolute left-4 top-1/2 -translate-y-1/2 rounded-full bg-white/80 hover:bg-white/90 transition-opacity duration-300",
+            "absolute left-4 top-1/2 -translate-y-1/2 rounded-full bg-white/80 hover:bg-white/90 transition-[opacity,background-color] duration-150",
             isHovering ? "opacity-100" : "opacity-0"
           )}
           onClick={scrollPrev}
@@ -102,7 +102,7 @@ export function ProductImageGallery({
           variant="outline"
           size="icon"
           className={cn(
-            "absolute right-4 top-1/2 -translate-y-1/2 rounded-full bg-white/80 hover:bg-white/90 transition-opacity duration-300",
+            "absolute right-4 top-1/2 -translate-y-1/2 rounded-full bg-white/80 hover:bg-white/90 transition-[opacity,background-color] duration-150",
             isHovering ? "opacity-100" : "opacity-0"
           )}
           onClick={scrollNext}
@@ -117,7 +117,7 @@ export function ProductImageGallery({
               key={index}
               onClick={() => onThumbClick(index)}
               className={cn(
-                "relative flex-[0_0_20%] aspect-square overflow-hidden rounded-md transition-all duration-300",
+                "relative flex-[0_0_20%] aspect-square overflow-hidden rounded-md transition-[opacity,box-shadow] duration-200 ease-snappy",
                 selectedIndex === index
                   ? "ring-2 ring-primary"
                   : "opacity-70 hover:opacity-100"

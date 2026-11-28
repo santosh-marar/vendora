@@ -27,6 +27,9 @@ import { useRouter } from "next/navigation";
 import { handleError } from "@/lib/zod-error";
 import SecondaryNavbar from "@/components/custom/secondary-navbar";
 import Link from "next/link";
+import { ListSkeleton } from "@/components/custom/skeletons";
+import { StateMessage } from "@/components/custom/state-message";
+import { ShoppingBag } from "lucide-react";
 
 const shippingSchema = z.object({
   fullName: z.string().min(1, "Full name is required"),
@@ -179,17 +182,25 @@ export default function Checkout() {
 
   if (isLoadingCart) {
     return (
-      <div className="flex items-center justify-center h-screen">
-        Loading cart items...
+      <div className="custom-layout max-w-3xl">
+        <ListSkeleton rows={2} label="Loading checkout" />
       </div>
     );
   }
 
   if (!cartItems || cartItems.length === 0) {
     return (
-      <div className="flex items-center justify-center h-screen">
-        Your cart is empty.
-      </div>
+      <StateMessage
+        className="min-h-[70vh]"
+        icon={ShoppingBag}
+        title="Nothing to check out"
+        description="Your cart is empty."
+        action={
+          <Button asChild className="rounded-full">
+            <Link href="/search">Start shopping</Link>
+          </Button>
+        }
+      />
     );
   }
 

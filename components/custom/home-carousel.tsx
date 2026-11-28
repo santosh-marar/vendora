@@ -11,10 +11,21 @@ import { CarouselSkeleton } from "./skeleton/home-carousel";
 
 
 
+/** No auto-advancing slides for people who asked for less motion. */
+const prefersReducedMotion = () =>
+  typeof window !== "undefined" &&
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
 export function HomeCarousel() {
-  const [emblaRef, emblaApi] = useEmblaCarousel({ loop: true }, [
-    Autoplay({ delay: 5000 }),
-  ]);
+  const [autoplay] = React.useState(() =>
+    Autoplay({
+      delay: 6000,
+      stopOnMouseEnter: true,
+      stopOnInteraction: true,
+      active: !prefersReducedMotion(),
+    })
+  );
+  const [emblaRef, emblaApi] = useEmblaCarousel({ loop: true }, [autoplay]);
   const [selectedIndex, setSelectedIndex] = React.useState(0);
   const [canScrollPrev, setCanScrollPrev] = React.useState(false);
   const [canScrollNext, setCanScrollNext] = React.useState(true);
@@ -48,7 +59,9 @@ export function HomeCarousel() {
 
   const { data:carousels, isLoading } = useHomeCarousels();
 
-  if(isLoading) return <CarouselSkeleton />;
+  if (isLoading) return <CarouselSkeleton />;
+  // Nothing to feature: don't render an empty frame with arrows
+  if (!carousels?.length) return null;
 
   return (
     <div className="w-full max-w-7xl mx-auto px-4 py-4">
@@ -104,7 +117,7 @@ export function HomeCarousel() {
         <button
           onClick={scrollPrev}
           className={cn(
-            "absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 w-8 h-8 sm:w-10 sm:h-10 flex items-center justify-center rounded-full bg-white/80 text-gray-800 shadow-md hover:bg-white transition-all z-10",
+            "absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 w-8 h-8 sm:w-10 sm:h-10 flex items-center justify-center rounded-full bg-white/80 text-gray-800 shadow-md hover:bg-white transition-[background-color,transform] duration-150 active:scale-95 z-10",
             !canScrollPrev && "opacity-50 cursor-not-allowed"
           )}
           disabled={!canScrollPrev}
@@ -116,7 +129,7 @@ export function HomeCarousel() {
         <button
           onClick={scrollNext}
           className={cn(
-            "absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 w-8 h-8 sm:w-10 sm:h-10 flex items-center justify-center rounded-full bg-white/80 text-gray-800 shadow-md hover:bg-white transition-all z-10",
+            "absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 w-8 h-8 sm:w-10 sm:h-10 flex items-center justify-center rounded-full bg-white/80 text-gray-800 shadow-md hover:bg-white transition-[background-color,transform] duration-150 active:scale-95 z-10",
             !canScrollNext && "opacity-50 cursor-not-allowed"
           )}
           disabled={!canScrollNext}
@@ -133,7 +146,7 @@ export function HomeCarousel() {
             key={index}
             onClick={() => emblaApi?.scrollTo(index)}
             className={cn(
-              "h-2 rounded-full transition-all duration-300",
+              "h-2 rounded-full transition-[width,background-color] duration-200 ease-snappy",
               selectedIndex === index
                 ? "w-6 bg-primary"
                 : "w-2 bg-gray-300 hover:bg-gray-400"
