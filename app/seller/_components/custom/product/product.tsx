@@ -4,13 +4,18 @@ import { CreateProductForm } from "./form/create-product";
 import { useProductCategories } from "@/hooks/api/products";
 import { useMyShops } from "@/hooks/api/shops";
 import { ProductsTable } from "./products-table";
+import { TableSkeleton } from "@/components/custom/skeletons";
 
 export default function ProductManagerComponent() {
   const { data: shops } = useMyShops();
   const { data: categories } = useProductCategories();
 
   if (!shops || !categories) {
-    return <div className="container mx-auto p-4 lg:p-8">Loading...</div>;
+    return (
+      <div className="container mx-auto p-4 lg:p-8">
+        <TableSkeleton rows={6} columns={5} />
+      </div>
+    );
   }
 
   return (

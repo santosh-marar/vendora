@@ -29,6 +29,7 @@ import {
 import { Slider } from "@/components/ui/slider";
 import { Label } from "@/components/ui/label";
 import { DataTable } from "@/components/ui/data-table";
+import { TableSkeleton } from "@/components/custom/skeletons";
 
 export default function OrderManagementComponent() {
   const [page, setPage] = useState(1);
@@ -199,7 +200,7 @@ export default function OrderManagementComponent() {
       </Card>
 
       {isLoading ? (
-        <div className="text-center">Loading...</div>
+        <TableSkeleton rows={6} columns={6} />
       ) : data ? (
         <>
           <div className="flex justify-between items-center mb-4">

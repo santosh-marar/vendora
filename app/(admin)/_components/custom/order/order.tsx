@@ -27,6 +27,7 @@ import {
 import { Search, SortAsc, SortDesc } from "lucide-react";
 import { useDebounce } from "@/hooks/use-debounce";
 import { PaymentMethod } from "@/@types/payment";
+import { TableSkeleton } from "@/components/custom/skeletons";
 
 export default function OrderManagementComponent() {
   const [page, setPage] = useState(1);
@@ -168,7 +169,7 @@ export default function OrderManagementComponent() {
       </Card>
 
       {isLoading ? (
-        <div className="text-center">Loading...</div>
+        <TableSkeleton rows={6} columns={6} />
       ) : data ? (
         <>
           <DataTable

@@ -20,19 +20,12 @@ import {
   SidebarRail,
 } from "@/components/ui/sidebar";
 import { useMyProfile } from "@/hooks/api/users";
-import { TeamSwitcher } from "./team-switcher";
+import { SidebarBrand } from "@/components/custom/dashboard/sidebar-brand";
 import { NavMain } from "./nav-main";
 import { NavUser } from "./nav-user";
 
 // This is sample data.
 const data = {
-  teams: [
-    {
-      name: "Evil Corp.",
-      logo: AudioWaveform,
-      plan: "Free",
-    },
-  ],
   navMain: [
     {
       title: "Dashboard",
@@ -114,7 +107,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   return (
     <Sidebar collapsible="icon" {...props}>
       <SidebarHeader>
-        <TeamSwitcher teams={data.teams} />
+        <SidebarBrand area="Seller" />
       </SidebarHeader>
       <SidebarContent>
         <NavMain items={data.navMain} />

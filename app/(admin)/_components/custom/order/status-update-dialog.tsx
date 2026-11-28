@@ -264,7 +264,7 @@ export function StatusUpdateDialog({
               <div className="flex justify-end pt-4 border-t mt-6">
                 <Button
                   type="submit"
-                  className="px-6 transition-all hover:scale-105"
+                  className="px-6"
                   disabled={isPending}
                 >
                   {isPending ? "Updating..." : "Update Status"}

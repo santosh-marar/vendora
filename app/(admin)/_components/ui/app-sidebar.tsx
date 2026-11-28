@@ -20,9 +20,8 @@ import {
 } from "lucide-react";
 
 import { NavMain } from "@/app/(admin)/_components/ui/nav-main";
-import { NavProjects } from "@/app/(admin)/_components/ui/nav-projects";
 import { NavUser } from "@/app/(admin)/_components/ui/nav-user";
-import { TeamSwitcher } from "@/app/(admin)/_components/ui/team-switcher";
+import { SidebarBrand } from "@/components/custom/dashboard/sidebar-brand";
 import {
   Sidebar,
   SidebarContent,
@@ -39,13 +38,6 @@ const data = {
     email: "m@example.com",
     avatar: "/avatars/shadcn.jpg",
   },
-  teams: [
-    {
-      name: "Evil Corp.",
-      logo: AudioWaveform,
-      plan: "Free",
-    },
-  ],
   navMain: [
     {
       title: "Dashboard",
@@ -123,13 +115,6 @@ const data = {
       ],
     },
   ],
-  projects: [
-    {
-      name: "Design Engineering",
-      url: "#",
-      icon: Frame,
-    },
-  ],
 };
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
@@ -137,11 +122,10 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   return (
     <Sidebar collapsible="icon" {...props}>
       <SidebarHeader>
-        <TeamSwitcher teams={data.teams} />
+        <SidebarBrand area="Admin" />
       </SidebarHeader>
       <SidebarContent>
         <NavMain items={data.navMain} />
-        <NavProjects projects={data.projects} />
       </SidebarContent>
       <SidebarFooter>
         <SidebarFooter>

@@ -9,6 +9,7 @@ import { HomeCarouselTable } from "./table";
 import { toast } from "sonner";
 import { useHomeCarousels } from "@/hooks/api/home-carousels";
 import { HomeCarouselDialog } from "./dialog";
+import { TableSkeleton } from "@/components/custom/skeletons";
 
 export type HomeCarouselItem = {
   id: string;
@@ -89,9 +90,7 @@ export default function HomeCarouselPage() {
           <div className="rounded-lg border p-4">
             <h2 className="mb-4 text-xl font-semibold">Carousel Items</h2>
             {isLoading ? (
-              <div className="flex h-40 items-center justify-center">
-                <p>Loading carousel items...</p>
-              </div>
+              <TableSkeleton rows={3} columns={4} />
             ) : (
               <HomeCarouselTable
                 // @ts-ignore

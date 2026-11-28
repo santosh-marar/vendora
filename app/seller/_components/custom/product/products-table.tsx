@@ -16,6 +16,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { handleError } from "@/lib/zod-error";
+import { TableSkeleton } from "@/components/custom/skeletons";
 
 type Product = {
   id: string;
@@ -188,7 +189,7 @@ export function ProductsTable({ shops, categories }: ProductsTableProps) {
  ];
 
   if (isLoading) {
-    return <div>Loading...</div>;
+    return <TableSkeleton rows={5} columns={5} />;
   }
 
   if (isError) {
