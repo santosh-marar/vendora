@@ -1,4 +1,4 @@
-import { HttpError } from "@/server/api/http";
+import { HttpError } from "@/server/api/errors";
 import { db } from "@/server/db";
 import { USER_ROLE } from "@/constants";
 

@@ -1,5 +1,5 @@
 import { DiscountType, Prisma } from "@prisma/client";
-import { HttpError } from "@/server/api/http";
+import { HttpError } from "@/server/api/errors";
 
 export async function updateVariationPrices(
   tx: Prisma.TransactionClient,

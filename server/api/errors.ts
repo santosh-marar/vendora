@@ -1,0 +1,23 @@
+/**
+ * HTTP errors thrown by services and turned into JSON responses by the
+ * endpoint() helper. Kept free of server-only imports so plain modules (and
+ * their unit tests) can use it.
+ */
+export class HttpError extends Error {
+  constructor(
+    public status: number,
+    message: string,
+    public details?: unknown
+  ) {
+    super(message);
+    this.name = "HttpError";
+  }
+}
+
+export const badRequest = (message = "Bad request") =>
+  new HttpError(400, message);
+export const unauthorized = (message = "Unauthorized") =>
+  new HttpError(401, message);
+export const forbidden = (message = "Forbidden") => new HttpError(403, message);
+export const notFound = (message = "Not found") => new HttpError(404, message);
+export const conflict = (message = "Conflict") => new HttpError(409, message);
